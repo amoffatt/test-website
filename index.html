@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora — a static page that shimmers</title>
+<meta name="description" content="A self-contained, no-build single-page site ready for GitHub Pages." />
+<style>
+  :root {
+    --bg: #06070d;
+    --fg: #e9ecff;
+    --muted: #8a90b8;
+    --accent: #7b5cff;
+    --accent-2: #18d4c8;
+    --card: rgba(255, 255, 255, 0.04);
+    --border: rgba(255, 255, 255, 0.08);
+    --max: 980px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Animated aurora backdrop, pure CSS */
+  .aurora {
+    position: fixed;
+    inset: -20vmax;
+    z-index: -2;
+    filter: blur(70px) saturate(140%);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .aurora span {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  .aurora span:nth-child(1) { width: 46vmax; height: 46vmax; left: 6%;  top: 4%;  background: #7b5cff; animation-duration: 26s; }
+  .aurora span:nth-child(2) { width: 40vmax; height: 40vmax; right: 4%; top: 14%; background: #18d4c8; animation-duration: 32s; }
+  .aurora span:nth-child(3) { width: 38vmax; height: 38vmax; left: 28%; bottom: 0;  background: #ff5c97; animation-duration: 29s; }
+
+  @keyframes drift {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(6vmax, -5vmax) scale(1.18); }
+    100% { transform: translate(-5vmax, 6vmax) scale(0.92); }
+  }
+
+  /* Subtle grain/grid overlay */
+  .grid {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 50% 30%, black, transparent 80%);
+    -webkit-mask-image: radial-gradient(circle at 50% 30%, black, transparent 80%);
+  }
+
+  /* Cursor-following glow */
+  .spotlight {
+    position: fixed;
+    width: 600px; height: 600px;
+    left: 0; top: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(123,92,255,0.18), transparent 60%);
+    transform: translate(-50%, -50%);
+    transition: opacity .4s ease;
+    opacity: 0;
+  }
+
+  main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* Hero */
+  header {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0 24px;
+    max-width: var(--max);
+    margin: 0 auto;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .78rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 6px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+  .badge::before {
+    content: "";
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 12px var(--accent-2);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  h1 {
+    font-size: clamp(2.6rem, 8vw, 5.4rem);
+    line-height: 1.02;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 22px 0 18px;
+    background: linear-gradient(110deg, #fff 20%, var(--accent) 55%, var(--accent-2) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    background-size: 200% auto;
+    animation: shine 8s linear infinite;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+
+  .lede { font-size: clamp(1.05rem, 2.4vw, 1.35rem); color: var(--muted); max-width: 56ch; }
+
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 36px; }
+  .btn {
+    --b: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: .98rem;
+    padding: 13px 26px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    background: var(--card);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .btn.primary {
+    background: linear-gradient(120deg, var(--accent), #5b3ce0);
+    border-color: transparent;
+    box-shadow: 0 8px 30px rgba(123,92,255,0.35);
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(123,92,255,0.45); border-color: var(--accent); }
+
+  /* Reveal-on-scroll sections */
+  section { padding: 90px 0; }
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -0.02em; margin-bottom: 12px; }
+  .section-sub { color: var(--muted); max-width: 52ch; margin-bottom: 40px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card {
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 18px;
+    padding: 26px;
+    backdrop-filter: blur(8px);
+    transition: transform .25s ease, border-color .25s ease, background .25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover { transform: translateY(-6px); border-color: var(--accent); background: rgba(255,255,255,0.06); }
+  .card .ico { font-size: 1.8rem; margin-bottom: 14px; display: block; }
+  .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: .96rem; }
+
+  /* Live counters */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; text-align: center; }
+  .stat .num {
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, var(--accent-2), var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stat .label { color: var(--muted); font-size: .9rem; text-transform: uppercase; letter-spacing: .06em; }
+
+  footer { padding: 60px 24px 80px; text-align: center; color: var(--muted); border-top: 1px solid var(--border); }
+  footer a { color: var(--accent-2); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* Theme toggle */
+  .toggle {
+    position: fixed; top: 20px; right: 20px; z-index: 10;
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--fg); font-size: 1.1rem; cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .toggle:hover { transform: rotate(20deg) scale(1.08); border-color: var(--accent); }
+
+  /* Light theme */
+  body.light {
+    --bg: #f5f6fc; --fg: #14162b; --muted: #565d80;
+    --card: rgba(20,22,43,0.04); --border: rgba(20,22,43,0.1);
+  }
+  body.light .aurora { opacity: .4; }
+  body.light h1 { background: linear-gradient(110deg, #14162b 20%, var(--accent) 55%, var(--accent-2) 90%); -webkit-background-clip: text; background-clip: text; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora span, h1, .badge::before { animation: none; }
+    .reveal { transition: none; opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="grid" aria-hidden="true"></div>
+  <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+
+  <button class="toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle color theme">🌙</button>
+
+  <header>
+    <span class="badge">No build step · Pure HTML &amp; CSS</span>
+    <h1>Aurora.</h1>
+    <p class="lede">A single, self-contained page that shimmers, reacts to your cursor, and deploys to GitHub Pages with nothing but a commit. No bundler, no dependencies, no excuses.</p>
+    <div class="cta">
+      <a class="btn primary" href="#features">Explore features</a>
+      <a class="btn" href="https://docs.github.com/pages" target="_blank" rel="noopener">Deploy guide →</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="features" class="reveal">
+      <h2>Built from nothing but the platform</h2>
+      <p class="section-sub">Every effect here is vanilla. View the source — it's all one file.</p>
+      <div class="cards">
+        <div class="card"><span class="ico">🌌</span><h3>Animated aurora</h3><p>Three blurred gradient orbs drifting on infinite CSS keyframes. Zero images.</p></div>
+        <div class="card"><span class="ico">🖱️</span><h3>Cursor spotlight</h3><p>A soft glow trails your pointer using a few lines of JavaScript.</p></div>
+        <div class="card"><span class="ico">✨</span><h3>Scroll reveals</h3><p>Sections fade in via IntersectionObserver as they enter the viewport.</p></div>
+        <div class="card"><span class="ico">🌓</span><h3>Theme toggle</h3><p>Light and dark, remembered in localStorage between visits.</p></div>
+        <div class="card"><span class="ico">📊</span><h3>Count-up stats</h3><p>Numbers animate from zero the moment they scroll into view.</p></div>
+        <div class="card"><span class="ico">⚡</span><h3>Instant deploy</h3><p>Push this file, enable Pages, done. Loads in a single request.</p></div>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>By the numbers</h2>
+      <p class="section-sub">All animated client-side, no analytics required.</p>
+      <div class="stats">
+        <div class="stat"><div class="num" data-count="1">0</div><div class="label">HTML file</div></div>
+        <div class="stat"><div class="num" data-count="0">0</div><div class="label">Dependencies</div></div>
+        <div class="stat"><div class="num" data-count="100">0</div><div class="label">% Lighthouse-ish</div></div>
+        <div class="stat"><div class="num" data-count="60">0</div><div class="label">FPS aurora</div></div>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>Make it yours</h2>
+      <p class="section-sub">Open <code>index.html</code>, tweak the CSS variables at the top, and reload. That's the whole workflow.</p>
+      <div class="cards">
+        <div class="card"><span class="ico">🎨</span><h3>Recolor</h3><p>Change <code>--accent</code> and <code>--accent-2</code> to reskin the entire palette.</p></div>
+        <div class="card"><span class="ico">✏️</span><h3>Rewrite</h3><p>Swap the hero copy and cards. It's plain, semantic markup.</p></div>
+        <div class="card"><span class="ico">🚀</span><h3>Ship</h3><p>Commit, push, and watch it go live on your Pages URL.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Crafted as a single static file · ready for GitHub Pages</p>
+    <p style="margin-top:8px;font-size:.85rem;">Source is the page you're looking at — <a href="https://docs.github.com/pages" target="_blank" rel="noopener">learn to deploy</a></p>
+  </footer>
+
+  <script>
+    // Cursor-following spotlight
+    const spot = document.getElementById('spotlight');
+    let raf = null;
+    addEventListener('pointermove', (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        spot.style.left = e.clientX + 'px';
+        spot.style.top = e.clientY + 'px';
+        spot.style.opacity = '1';
+        raf = null;
+      });
+    });
+    addEventListener('pointerleave', () => spot.style.opacity = '0');
+
+    // Scroll reveals
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    // Count-up stats
+    const countUp = (el) => {
+      const target = +el.dataset.count;
+      const dur = 1400, start = performance.now();
+      const tick = (now) => {
+        const p = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(eased * target).toString();
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const statIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { countUp(en.target); statIO.unobserve(en.target); } });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.num[data-count]').forEach((el) => statIO.observe(el));
+
+    // Theme toggle with persistence
+    const body = document.body, toggle = document.getElementById('themeToggle');
+    const apply = (t) => { body.classList.toggle('light', t === 'light'); toggle.textContent = t === 'light' ? '☀️' : '🌙'; };
+    apply(localStorage.getItem('theme') || 'dark');
+    toggle.addEventListener('click', () => {
+      const next = body.classList.contains('light') ? 'dark' : 'light';
+      localStorage.setItem('theme', next); apply(next);
+    });
+  </script>
+</body>
+</html>
